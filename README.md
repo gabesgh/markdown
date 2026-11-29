@@ -50,6 +50,21 @@ of the distribution or the project website at <https://Python-Markdown.github.io
 
 See the change log at <https://python-markdown.github.io/changelog/>.
 
+Building and testing
+--------------------
+
+To build from source and run the test suite (Python 3.11 or newer):
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[testing]"
+python -m unittest discover tests
+```
+
+The last command should end with `OK`. Some tests are skipped unless optional
+dependencies such as Pygments are installed.
+
 Support
 -------
 
