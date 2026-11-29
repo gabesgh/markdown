@@ -387,25 +387,29 @@ class Markdown:
         root = None
         newRoot = None
         if self.stripTopLevelTags:
-            try:
-                start = output.index(
-                    '<%s>' % self.doc_tag) + len(self.doc_tag) + 2
-                end = output.rindex('</%s>' % self.doc_tag)
-                output = output[start:end].strip()
-            except ValueError as e:  # pragma: no cover
-                if output.strip().endswith('<%s />' % self.doc_tag):
-                    # We have an empty document
-                    output = ''
-                else:
-                    # We have a serious problem
-                    raise ValueError('Markdown failed to strip top-level '
-                                     'tags. Document=%r' % output.strip()) from e
+            output = self._strip_top_level_tags(output)
 
         # Run the text post-processors
         for pp in self.postprocessors:
             output = pp.run(output)
 
         return output.strip()
+
+    def _strip_top_level_tags(self, output: str) -> str:
+        """ Remove the wrapping `doc_tag` element from the serialized output. """
+        try:
+            start = output.index(
+                '<%s>' % self.doc_tag) + len(self.doc_tag) + 2
+            end = output.rindex('</%s>' % self.doc_tag)
+            return output[start:end].strip()
+        except ValueError as e:  # pragma: no cover
+            if output.strip().endswith('<%s />' % self.doc_tag):
+                # We have an empty document
+                return ''
+            else:
+                # We have a serious problem
+                raise ValueError('Markdown failed to strip top-level '
+                                 'tags. Document=%r' % output.strip()) from e
 
     def convertFile(
         self,
