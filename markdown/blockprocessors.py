@@ -175,12 +175,11 @@ class ListIndentProcessor(BlockProcessor):
         # A list calls `parseBlocks` once per level of nesting, so the
         # nesting has to stop short of the interpreter's limit. The markers which no
         # longer nest are kept as text, as they are for a blockquote.
-        return block.startswith(' '*self.tab_length) and \
-            not self.parser.state.isstate('detabbed') and \
-            not util.nearing_recursion_limit() and \
-            (parent.tag in self.ITEM_TYPES or
-                (len(parent) and parent[-1] is not None and
-                    (parent[-1].tag in self.LIST_TYPES)))
+        is_indented = block.startswith(' '*self.tab_length)
+        already_detabbed = self.parser.state.isstate('detabbed')
+        follows_list = len(parent) and parent[-1] is not None and parent[-1].tag in self.LIST_TYPES
+        inside_list = parent.tag in self.ITEM_TYPES or follows_list
+        return is_indented and not already_detabbed and not util.nearing_recursion_limit() and inside_list
 
     def run(self, parent: etree.Element, blocks: list[str]) -> None:
         block = blocks.pop(0)
