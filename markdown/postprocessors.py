@@ -94,12 +94,12 @@ class RawHtmlPostprocessor(Postprocessor):
 
     def isblocklevel(self, html: str) -> bool:
         """ Check is block of HTML is block-level. """
-        m = self.BLOCK_LEVEL_REGEX.match(html)
-        if m:
-            if m.group(1)[0] in ('!', '?', '@', '%'):
+        tag_match = self.BLOCK_LEVEL_REGEX.match(html)
+        if tag_match:
+            if tag_match.group(1)[0] in ('!', '?', '@', '%'):
                 # Comment, PHP etc...
                 return True
-            return self.md.is_block_level(m.group(1))
+            return self.md.is_block_level(tag_match.group(1))
         return False
 
     def stash_to_string(self, text: str) -> str:
